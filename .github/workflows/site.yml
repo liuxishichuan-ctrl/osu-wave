@@ -24,6 +24,8 @@ concurrency:
 
 jobs:
   build:
+    # Forks publish the iPhone web app (web-pages.yml) to GitHub Pages instead.
+    if: github.repository == 'tohrumeow/osu-wave'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

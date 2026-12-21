@@ -1,0 +1,25 @@
+{
+  "name": "osu-wave-web",
+  "version": "0.1.0",
+  "description": "osu!wave Custom Web Edition (iPhone Safari PWA)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/unit.test.js tests/integration.test.js",
+    "test:build": "node --test tests/build.test.js",
+    "test:e2e": "playwright test"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "fflate": "^0.8.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "fake-indexeddb": "^6.2.9",
+    "vite": "^6.4.6"
+  },
+  "private": true,
+  "type": "module"
+}
