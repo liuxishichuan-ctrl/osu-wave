@@ -9,8 +9,10 @@ const dir = mkdtempSync(join(tmpdir(), 'osuwave-e2e-'))
 const songA = join(dir, 'A Song.osz')
 const songB = join(dir, 'B Song.osz')
 const bad = join(dir, 'broken.osz')
-writeFileSync(songA, osz({ freq: 330, charts: [{ version: 'Easy', title: 'Alpha', titleUnicode: 'アルファ', bpm: 150 }, { version: 'Hard', title: 'Alpha', titleUnicode: 'アルファ', bpm: 150 }] }))
-writeFileSync(songB, osz({ freq: 550, charts: [{ version: 'Normal', title: 'Beta', titleUnicode: 'ベータ', artist: 'Bob', artistUnicode: 'ボブ', bpm: 200, setId: 999 }] }))
+// 30-second tracks: long enough that a slow CI runner never reaches the end of
+// a track by accident. Tests that need the end-of-track behaviour seek there explicitly.
+writeFileSync(songA, osz({ freq: 330, seconds: 30, charts: [{ version: 'Easy', title: 'Alpha', titleUnicode: 'アルファ', bpm: 150 }, { version: 'Hard', title: 'Alpha', titleUnicode: 'アルファ', bpm: 150 }] }))
+writeFileSync(songB, osz({ freq: 550, seconds: 30, charts: [{ version: 'Normal', title: 'Beta', titleUnicode: 'ベータ', artist: 'Bob', artistUnicode: 'ボブ', bpm: 200, setId: 999 }] }))
 writeFileSync(bad, 'this is not a zip file at all')
 
 async function importFiles(page, files) {
@@ -42,6 +44,12 @@ test('empty state, import, play, persist', async ({ page }) => {
   await page.waitForFunction(() => { const a = document.querySelector('audio'); return a && !a.paused && a.currentTime > 0.2 }, null, { timeout: 15000 })
   await expect(page.locator('.row.current .row-title')).toHaveText('ベータ')
 
+  // continuous playback: at the end of ベータ (first row) the next row starts
+  await page.evaluate(() => { const a = document.querySelector('audio'); a.currentTime = a.duration - 0.3 })
+  await expect(page.locator('.mini .row-title')).toHaveText('アルファ', { timeout: 10000 })
+  await expect(page.locator('.row.current .row-title')).toHaveText('アルファ')
+  await page.waitForFunction(() => { const a = document.querySelector('audio'); return a && !a.paused && a.currentTime > 0.1 }, null, { timeout: 15000 })
+
   // duplicate import is skipped
   await importFiles(page, [songA])
   await expect(page.locator('.log-sum')).toContainText('重複 1')
@@ -50,7 +58,7 @@ test('empty state, import, play, persist', async ({ page }) => {
   await page.reload()
   await page.goto('#/library')
   await expect(page.locator('.row')).toHaveCount(2)
-  await expect(page.locator('.mini .row-title')).toHaveText('ベータ')
+  await expect(page.locator('.mini .row-title')).toHaveText('アルファ')
 })
 
 test('player controls: speed, pitch, repeat, next/prev, seek', async ({ page }) => {

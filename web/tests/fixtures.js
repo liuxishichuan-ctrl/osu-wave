@@ -53,8 +53,8 @@ BeatmapSetID:${setId}
 `
 }
 
-export function osz({ freq = 440, charts = [{}], extra = {}, audioName = 'audio.wav' } = {}) {
-  const files = { [audioName]: wav({ freq }), 'bg.png': PNG, ...extra }
+export function osz({ freq = 440, seconds = 1, charts = [{}], extra = {}, audioName = 'audio.wav' } = {}) {
+  const files = { [audioName]: wav({ freq, seconds }), 'bg.png': PNG, ...extra }
   for (const [i, c] of charts.entries()) files[`Tester - Test (Mapper) [${c.version || 'Diff' + i}].osu`] = strToU8(osu({ audio: audioName, ...c }))
   return zipSync(files)
 }

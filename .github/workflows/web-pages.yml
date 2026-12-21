@@ -52,9 +52,8 @@ jobs:
         with:
           path: web/dist
 
-  # WebKit is the closest engine to iOS Safari available on CI. It runs in
-  # parallel and does not block publishing, because WebKit on Linux is not
-  # iOS Safari; check its result in the Actions tab.
+  # WebKit is the closest engine to iOS Safari available on CI.
+  # Publishing waits for it: a WebKit failure blocks deploy.
   e2e-webkit:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -86,7 +85,7 @@ jobs:
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: test
+    needs: [test, e2e-webkit]
     runs-on: ubuntu-latest
     permissions:
       pages: write
